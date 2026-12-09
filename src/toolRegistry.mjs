@@ -1,7 +1,7 @@
 /**
  * MCP Tool Registry for `@plinth-lab/deckcore-mcp`.
  *
- * Declares the 7 DeckCore tools with JSON Schema input definitions and dispatches
+ * Declares the 11 DeckCore tools with JSON Schema input definitions and dispatches
  * tool invocations against a `ManifestStore`.
  */
 
