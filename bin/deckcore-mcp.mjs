@@ -32,7 +32,7 @@ function printHelp() {
   process.stdout.write(`${lines.join('\n')}\n`)
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2)
 
   if (args.includes('--help') || args.includes('-h')) {
@@ -84,7 +84,7 @@ function main() {
         return
       }
     }
-    const result = executeTool(store, toolName, parsedArgs)
+    const result = await executeTool(store, toolName, parsedArgs)
     process.stdout.write(`${JSON.stringify(result.data, null, 2)}\n`)
     if (result.isError) {
       process.exitCode = 1

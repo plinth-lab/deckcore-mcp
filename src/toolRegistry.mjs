@@ -5,6 +5,13 @@
  * tool invocations against a `ManifestStore`.
  */
 
+import {
+  getProposalStatus,
+  listExtensionContext,
+  previewExtensionField,
+  proposeExtensionField
+} from './liveBridge.mjs'
+
 export const MCP_RESOURCES = [
   {
     uri: 'deckcore://llms.txt',
@@ -138,18 +145,78 @@ export const MCP_TOOLS = [
       },
       additionalProperties: false
     }
+  },
+  {
+    name: 'list_extension_context',
+    description: 'Read-only: fetch available JSON containers, form groups, components, and existing extension fields from a live DeckCore admin (requires DECKCORE_ADMIN_URL).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        resource: {
+          type: 'string',
+          description: 'Optional resource key (e.g. "flowadmin.app" or "orders").'
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'preview_extension_field',
+    description: 'Read-only dry-run: validate a proposed extension field/parameter draft against a live DeckCore admin and return Before -> After diff & preview_token without writing.',
+    inputSchema: {
+      type: 'object',
+      required: ['draft'],
+      properties: {
+        resource: { type: 'string', description: 'Optional resource key.' },
+        draft: {
+          type: 'object',
+          description: 'Extension field draft object (field_code, field_label, component, json_field, section_key, option_config, validation_rules, etc.).'
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'propose_extension_field',
+    description: 'Submit a human-reviewable extension field/parameter change proposal (status=pending_approval). Never writes directly to production config; returns proposal_id and approval_url for a human administrator to approve.',
+    inputSchema: {
+      type: 'object',
+      required: ['draft'],
+      properties: {
+        resource: { type: 'string', description: 'Optional resource key.' },
+        draft: {
+          type: 'object',
+          description: 'Extension field draft object (field_code, field_label, component, json_field, section_key, option_config, validation_rules, etc.).'
+        },
+        reason: { type: 'string', description: 'Business reason for this change (shown to the human approver).' },
+        proposer: { type: 'string', description: 'Optional proposer label (default: "ai_mcp").' }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'get_proposal_status',
+    description: 'Read-only: check whether a human administrator has approved or rejected a submitted proposal ID (or list pending proposals).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        proposal_id: { type: 'string', description: 'Proposal ID returned by propose_extension_field.' },
+        status: { type: 'string', enum: ['pending_approval', 'approved', 'rejected'], description: 'Optional status filter when listing proposals.' }
+      },
+      additionalProperties: false
+    }
   }
 ]
 
 /**
- * Execute a named MCP tool against the ManifestStore.
+ * Execute a named MCP tool against the ManifestStore (or live admin proposal bridge).
  *
  * @param {ReturnType<import('./manifestStore.mjs').createManifestStore>} store
  * @param {string} toolName
  * @param {Record<string, unknown>} [args]
- * @returns {{ data: unknown, isError: boolean, mcpResult: { content: Array<{ type: 'text', text: string }>, isError?: boolean } }}
+ * @returns {Promise<{ data: unknown, isError: boolean, mcpResult: { content: Array<{ type: 'text', text: string }>, isError?: boolean } }>}
  */
-export function executeTool(store, toolName, args = {}) {
+export async function executeTool(store, toolName, args = {}) {
   const safeArgs = (args && typeof args === 'object' && !Array.isArray(args)) ? args : {}
   let data = null
   let isError = false
@@ -206,6 +273,34 @@ export function executeTool(store, toolName, args = {}) {
       } else {
         data = store.searchDocs({ query, limit: safeArgs.limit })
       }
+      break
+    }
+
+    case 'list_extension_context': {
+      const res = await listExtensionContext(safeArgs)
+      data = res.data
+      isError = res.isError
+      break
+    }
+
+    case 'preview_extension_field': {
+      const res = await previewExtensionField(safeArgs)
+      data = res.data
+      isError = res.isError
+      break
+    }
+
+    case 'propose_extension_field': {
+      const res = await proposeExtensionField(safeArgs)
+      data = res.data
+      isError = res.isError
+      break
+    }
+
+    case 'get_proposal_status': {
+      const res = await getProposalStatus(safeArgs)
+      data = res.data
+      isError = res.isError
       break
     }
 

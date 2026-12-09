@@ -67,7 +67,7 @@ function makeError(id, code, message) {
  * @param {Record<string, any>} message
  * @returns {object | null} Response payload, or null for notifications.
  */
-export function handleJsonRpcMessage(store, message) {
+export async function handleJsonRpcMessage(store, message) {
   if (!message || typeof message !== 'object' || message.jsonrpc !== '2.0') {
     return makeError(message?.id ?? null, -32600, 'Invalid JSON-RPC 2.0 Request')
   }
@@ -110,7 +110,7 @@ export function handleJsonRpcMessage(store, message) {
     if (typeof toolName !== 'string' || !toolName) {
       return makeError(id, -32602, 'Invalid params: "name" must be a non-empty string')
     }
-    const { mcpResult } = executeTool(store, toolName, toolArgs)
+    const { mcpResult } = await executeTool(store, toolName, toolArgs)
     return makeResult(id, mcpResult)
   }
 
@@ -167,10 +167,20 @@ export function startStdioServer(store, streams = {}) {
       send(makeError(null, -32700, 'Parse error: invalid JSON payload'), mode)
       return
     }
-    const response = handleJsonRpcMessage(store, parsed)
-    if (response) {
-      send(response, mode)
-    }
+    Promise.resolve(handleJsonRpcMessage(store, parsed))
+      .then((response) => {
+        if (response) {
+          send(response, mode)
+        }
+      })
+      .catch((err) => {
+        const errId = parsed && typeof parsed === 'object' && Object.prototype.hasOwnProperty.call(parsed, 'id')
+          ? parsed.id
+          : null
+        if (errId !== null && errId !== undefined) {
+          send(makeError(errId, -32603, err instanceof Error ? err.message : String(err)), mode)
+        }
+      })
   }
 
   const drainBuffer = () => {

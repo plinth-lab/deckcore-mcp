@@ -155,7 +155,11 @@ test('MCP stdio (NDJSON): initialize, tools/list, tools/call, and resources', as
       'list_grid_apis',
       'get_schema_reference',
       'get_taskd_api',
-      'search_docs'
+      'search_docs',
+      'list_extension_context',
+      'preview_extension_field',
+      'propose_extension_field',
+      'get_proposal_status'
     ])
 
     // 3. list_components
@@ -281,7 +285,7 @@ test('CLI modes: --check, --list-tools, and --query', () => {
 
   const listOut = execFileSync(process.execPath, [BIN_PATH, '--list-tools'], { encoding: 'utf8' })
   const listJson = JSON.parse(listOut)
-  assert.equal(listJson.length, 7)
+  assert.equal(listJson.length, 11)
 
   const queryOut = execFileSync(
     process.execPath,

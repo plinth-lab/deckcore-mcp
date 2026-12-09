@@ -1,6 +1,6 @@
 {
   "name": "@plinth-lab/deckcore-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-dependency local MCP Server & CLI for Plinth DeckCore UI components, Grid APIs, Theme Presets, Page Schema, taskd API, and Docs.",
   "license": "MIT",
   "type": "module",
