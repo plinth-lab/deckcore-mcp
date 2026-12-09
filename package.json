@@ -1,0 +1,33 @@
+{
+  "name": "@plinth-lab/deckcore-mcp",
+  "version": "0.1.1",
+  "description": "Zero-dependency local MCP Server & CLI for Plinth DeckCore UI components, Grid APIs, Theme Presets, Page Schema, taskd API, and Docs.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "deckcore-mcp": "bin/deckcore-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "data/deckcore-manifest.json",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node ./bin/deckcore-mcp.mjs --check",
+    "test": "node --test ./tests/mcpServer.test.mjs"
+  },
+  "homepage": "https://plinth-lab.com/guide/ai-agent-ready",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/plinth-lab/deckcore-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/plinth-lab/deckcore-mcp/issues"
+  }
+}
