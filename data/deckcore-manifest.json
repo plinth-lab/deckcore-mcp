@@ -8,14 +8,14 @@
     "description": "面向 PHP（7.2~8.5）与 Vue 3 的企业级 Schema 驱动中后台底座与开源组件生态：包含高密度 UI 原语、10 万行类 Excel 虚拟网格、WeakMap 多容器主题引擎与零 Swoole Go 异步任务引擎 taskd。",
     "packages": {
       "@plinth-lab/deckcore-ui": {
-        "version": "0.1.1",
+        "version": "0.1.0",
         "license": "MIT",
         "install": "npm install @plinth-lab/deckcore-ui vue reka-ui @lucide/vue @tanstack/vue-virtual",
         "styleImport": "import '@plinth-lab/deckcore-ui/style.css'",
         "repository": "https://github.com/plinth-lab/deckcore-ui"
       },
       "@plinth-lab/deckcore-grid": {
-        "version": "0.1.1",
+        "version": "0.1.0",
         "license": "MIT",
         "install": "npm install @plinth-lab/deckcore-grid vue reka-ui @lucide/vue @tanstack/vue-virtual",
         "styleImport": "import '@plinth-lab/deckcore-grid/style.css'",
@@ -5837,13 +5837,17 @@
       "gracefulShutdown": "SIGTERM/SIGINT 先停止调度并给予 10 秒宽限；未完成任务恢复 pending 且归还本次 attempt。"
     },
     "readmeHeadings": [
-      "核心能力",
-      "1. 快速启动",
-      "2. PHP 接入实战（派发 + 执行入口）",
-      "2.1 在 PHP 业务代码中派发任务（HTTP JSON）",
-      "2.2 PHP 被调入口怎么写（`php-cli` 协议）",
-      "2.3 接入 PHP 外部调度清单与热重载",
-      "3. 跨平台编译与详细技术文档",
+      "为什么选择 taskd？",
+      "快速上手",
+      "通过 HTTP 派发异步任务",
+      "Pipeline 多阶段编排示例",
+      "一键跨平台静态交叉编译",
+      "需要可视化任务中心、RBAC 审计与完整企业后台？",
+      "认证与构建要求",
+      "公开协议与可靠性约定",
+      "php-cli 参数协议",
+      "防重窗口与任务终态",
+      "多地区与多节点部署（Multi-Region & Multi-Node Affinity）",
       "License"
     ]
   },
@@ -5979,17 +5983,19 @@
     },
     {
       "slug": "frameworks",
-      "title": "Laravel / ThinkPHP / PSR-7 多框架接入",
+      "title": "PHP（Laravel / ThinkPHP / PSR-7）与 Go（Gin / Echo / net/http）多框架接入",
       "url": "https://plinth-lab.com/guide/frameworks",
       "file": "website/docs/guide/frameworks.md",
-      "summary": "磐台内核采用零框架设计，通过薄适配器无缝运行在 **Laravel 10/11/12**、**ThinkPHP 8**、**PSR-7（Slim / Symfony / Mezzio）** 及 **原生 PHP SAPI** 之上。完整可运行骨架位于 `packages/php/examples/laravel-11/` 与 `packages/php/examples/thinkphp-8/`。",
+      "summary": "磐台内核采用零框架协议设计，既可以通过薄适配器运行在 **Laravel 10/11/12**、**ThinkPHP 5/8**、**PSR-7（Slim / Symfony / Mezzio）** 与 **原生 PHP SAPI** 之上，也提供零依赖 **Go 后端协议 SDK（`github.com/plinth-lab/deckcore-go`）** 直接接入 **Gin / Echo / Chi / Fiber / 标准 `net/http`**。",
       "headings": [
         "1. Laravel 10 / 11 / 12 接入",
         "2. ThinkPHP 8 接入",
         "3. PSR-7 / Slim / Symfony / 原生 PHP SAPI",
-        "4. 挂载通用 CRUD 资源页与高密报表页"
+        "4. 挂载通用 CRUD 资源页与高密报表页",
+        "5. Go 后端接入（`deckcore-go`：Gin / Echo / 标准 `net/http`）",
+        "6. 脚手架与一键 Docker 体验"
       ],
-      "content": "# Laravel / ThinkPHP / PSR-7 多框架接入\n\n磐台内核采用零框架设计，通过薄适配器无缝运行在 **Laravel 10/11/12**、**ThinkPHP 8**、**PSR-7（Slim / Symfony / Mezzio）** 及 **原生 PHP SAPI** 之上。完整可运行骨架位于 `packages/php/examples/laravel-11/` 与 `packages/php/examples/thinkphp-8/`。\n\n## 1. Laravel 10 / 11 / 12 接入\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\Laravel\\Http\\LaravelHttpAdapter;\nuse Plinth\\DeckCore\\Laravel\\LaravelHostBridge;\n\n// 1. 在 AppServiceProvider::boot() 中绑定宿主运行时\nLaravelHostBridge::boot([\n    'defaultDbConnection' => 'mysql',\n]);\n\n// 2. 组装 Kernel（挂载标准宿主与所需功能中心）\n$kernel = (new DeckCoreKernel())->mountStandardHost();\n\n// 3. 在 routes/web.php 或控制器中委托分发\n$spec = $kernel->handle(LaravelHttpAdapter::fromRequest($request));\nreturn LaravelHttpAdapter::toResponse($spec);\n```\n\n## 2. ThinkPHP 8 接入\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\DataExport\\DataExportHandler;\nuse Plinth\\DeckCore\\DocCenter\\DocCenterHandler;\nuse Plinth\\DeckCore\\Notification\\NotificationHandler;\nuse Plinth\\DeckCore\\Task\\TaskHandler;\nuse Plinth\\DeckCore\\ThinkPHP8\\Http\\ThinkPHP8HttpAdapter;\nuse Plinth\\DeckCore\\ThinkPHP8\\ThinkPHP8HostBridge;\n\n// 1. AppService::boot() 中注册 ThinkPHP 8 宿主桥接\nThinkPHP8HostBridge::boot([\n    'defaultDbConnection' => 'mysql',\n]);\n\n// 2. 一键挂载标准宿主 + 四大功能中心（通知 / 任务 / 文档 / 导数）\n$kernel = (new DeckCoreKernel())\n    ->mountStandardHost()\n    ->mount(new NotificationHandler())\n    ->mount(new TaskHandler())\n    ->mount(new DocCenterHandler())\n    ->mount(new DataExportHandler());\n\n// 3. 路由入口分发\n$spec = $kernel->handle(ThinkPHP8HttpAdapter::fromRequest($request));\nreturn ThinkPHP8HttpAdapter::toResponse($spec);\n```\n\n## 3. PSR-7 / Slim / Symfony / 原生 PHP SAPI\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Database\\PdoConnection;\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\Core\\Http\\RequestContext;\nuse Plinth\\DeckCore\\Core\\Runtime\\HostRuntime;\nuse Plinth\\DeckCore\\Psr\\PsrHttpAdapter;\n\n$pdoConn = PdoConnection::fromDsn(\n    'mysql:host=127.0.0.1;dbname=app;charset=utf8mb4',\n    $user,\n    $pass\n);\n\nHostRuntime::configure([\n    'rootPath' => dirname(__DIR__),\n    'runtimePath' => dirname(__DIR__) . '/runtime',\n    'dbResolver' => function ($name = '') use ($pdoConn) {\n        return $pdoConn;\n    },\n]);\n\n$kernel = (new DeckCoreKernel())->mountStandardHost();\n\n// PSR-7 宿主：\n$psrResponse = PsrHttpAdapter::handle($kernel->dispatcher(), $psrRequest, $psr17ResponseFactory);\n\n// 或原生 PHP SAPI 直接输出：\n// PsrHttpAdapter::emit($kernel->handle(RequestContext::fromGlobals()));\n```\n\n## 4. 挂载通用 CRUD 资源页与高密报表页\n\n业务页面无需手写重复的增删改查接口，挂载 `ResourcePageHandler` 或 `ReportPageHandler` 即可自动暴露全套 Schema 驱动端点：\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\ReportPageHandler;\nuse Plinth\\DeckCore\\Core\\Http\\ResourcePageHandler;\n\n// 通用 CRUD 资源页：自动注册 schema / data / save / record / fieldOptions /\n// uploadField / inlineEdit / batch / export / deleteRow\n$kernel->mount(\n    new ResourcePageHandler($resourcePageRuntime),\n    '/api/deckcore/orders'\n);\n\n// 通用高密报表页：自动注册 schema / data（含 NDJSON 流式分片）/ export（CSV & Excel）/ fieldOptions\n$kernel->mount(new ReportPageHandler([\n    'schema' => $schemaArrayOrCallable,\n    'model' => $reportModel,\n    'config' => $reportConfigBuilder,\n]), '/api/deckcore/report/revenue');\n```"
+      "content": "# PHP 与 Go 多框架接入\n\n磐台内核采用零框架协议设计，既可以通过薄适配器运行在 **Laravel 10/11/12**、**ThinkPHP 5/8**、**PSR-7（Slim / Symfony / Mezzio）** 与 **原生 PHP SAPI** 之上，也提供零依赖 **Go 后端协议 SDK（`github.com/plinth-lab/deckcore-go`）** 直接接入 **Gin / Echo / Chi / Fiber / 标准 `net/http`**。\n\n无论 PHP 还是 Go 业务团队，只需配置自有数据库与字段定义，前端列表、筛选、表单、扩展字段与导出能力即可开箱上线，直接满足真实业务需求。\n\n## 1. Laravel 10 / 11 / 12 接入\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\Laravel\\Http\\LaravelHttpAdapter;\nuse Plinth\\DeckCore\\Laravel\\LaravelHostBridge;\n\n// 1. 在 AppServiceProvider::boot() 中绑定宿主运行时\nLaravelHostBridge::boot([\n    'defaultDbConnection' => 'mysql',\n]);\n\n// 2. 组装 Kernel（挂载标准宿主与所需功能中心）\n$kernel = (new DeckCoreKernel())->mountStandardHost();\n\n// 3. 在 routes/web.php 或控制器中委托分发\n$spec = $kernel->handle(LaravelHttpAdapter::fromRequest($request));\nreturn LaravelHttpAdapter::toResponse($spec);\n```\n\n## 2. ThinkPHP 8 接入\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\DataExport\\DataExportHandler;\nuse Plinth\\DeckCore\\DocCenter\\DocCenterHandler;\nuse Plinth\\DeckCore\\Notification\\NotificationHandler;\nuse Plinth\\DeckCore\\Task\\TaskHandler;\nuse Plinth\\DeckCore\\ThinkPHP8\\Http\\ThinkPHP8HttpAdapter;\nuse Plinth\\DeckCore\\ThinkPHP8\\ThinkPHP8HostBridge;\n\n// 1. AppService::boot() 中注册 ThinkPHP 8 宿主桥接\nThinkPHP8HostBridge::boot([\n    'defaultDbConnection' => 'mysql',\n]);\n\n// 2. 一键挂载标准宿主 + 四大功能中心（通知 / 任务 / 文档 / 导数）\n$kernel = (new DeckCoreKernel())\n    ->mountStandardHost()\n    ->mount(new NotificationHandler())\n    ->mount(new TaskHandler())\n    ->mount(new DocCenterHandler())\n    ->mount(new DataExportHandler());\n\n// 3. 路由入口分发\n$spec = $kernel->handle(ThinkPHP8HttpAdapter::fromRequest($request));\nreturn ThinkPHP8HttpAdapter::toResponse($spec);\n```\n\n## 3. PSR-7 / Slim / Symfony / 原生 PHP SAPI\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Database\\PdoConnection;\nuse Plinth\\DeckCore\\Core\\Http\\DeckCoreKernel;\nuse Plinth\\DeckCore\\Core\\Http\\RequestContext;\nuse Plinth\\DeckCore\\Core\\Runtime\\HostRuntime;\nuse Plinth\\DeckCore\\Psr\\PsrHttpAdapter;\n\n$pdoConn = PdoConnection::fromDsn(\n    'mysql:host=127.0.0.1;dbname=app;charset=utf8mb4',\n    $user,\n    $pass\n);\n\nHostRuntime::configure([\n    'rootPath' => dirname(__DIR__),\n    'runtimePath' => dirname(__DIR__) . '/runtime',\n    'dbResolver' => function ($name = '') use ($pdoConn) {\n        return $pdoConn;\n    },\n]);\n\n$kernel = (new DeckCoreKernel())->mountStandardHost();\n\n// PSR-7 宿主：\n$psrResponse = PsrHttpAdapter::handle($kernel->dispatcher(), $psrRequest, $psr17ResponseFactory);\n\n// 或原生 PHP SAPI 直接输出：\n// PsrHttpAdapter::emit($kernel->handle(RequestContext::fromGlobals()));\n```\n\n## 4. 挂载通用 CRUD 资源页与高密报表页\n\n业务页面无需手写重复的增删改查接口，挂载 `ResourcePageHandler` 或 `ReportPageHandler` 即可自动暴露全套 Schema 驱动端点：\n\n```php\n<?php\n\nuse Plinth\\DeckCore\\Core\\Http\\ReportPageHandler;\nuse Plinth\\DeckCore\\Core\\Http\\ResourcePageHandler;\n\n// 通用 CRUD 资源页：自动注册 schema / data / save / record / fieldOptions /\n// uploadField / inlineEdit / batch / export / deleteRow\n$kernel->mount(\n    new ResourcePageHandler($resourcePageRuntime),\n    '/api/deckcore/orders'\n);\n\n// 通用高密报表页：自动注册 schema / data（含 NDJSON 流式分片）/ export（CSV & Excel）/ fieldOptions\n$kernel->mount(new ReportPageHandler([\n    'schema' => $schemaArrayOrCallable,\n    'model' => $reportModel,\n    'config' => $reportConfigBuilder,\n]), '/api/deckcore/report/revenue');\n```\n\n## 5. Go 后端接入（`deckcore-go`：Gin / Echo / 标准 `net/http`）\n\nGo 业务项目无需重写前端后台，引入零第三方依赖的 `github.com/plinth-lab/deckcore-go` 即可输出与 PHP 版 100% 一致的 `flowdesk.page.v1` Schema 与 CRUD 接口契约（完整可运行示例位于 `packages/go/examples/orders/main.go`）：\n\n```go\npackage main\n\nimport (\n    \"net/http\"\n\n    deckcore \"github.com/plinth-lab/deckcore-go\"\n)\n\nfunc main() {\n    mux := http.NewServeMux()\n    // 一行自动挂载 /schema、/data、/record、/save 四个标准接口\n    mux.Handle(\"/api/orders/\", http.StripPrefix(\"/api/orders\", deckcore.ResourceHandler(&OrderController{})))\n    _ = http.ListenAndServe(\":8088\", mux)\n}\n```\n\n接入 **Gin**：\n\n```go\nr := gin.Default()\nr.Any(\"/api/orders/*path\", gin.WrapH(http.StripPrefix(\"/api/orders\", deckcore.ResourceHandler(&OrderController{}))))\n```\n\n异步队列与定时任务可直接搭配 `taskd` 官方 Go SDK（`github.com/plinth-lab/taskd/sdk/go`），并通过 `GET /metrics` 接入 Prometheus 监控。\n\n## 6. 脚手架与一键 Docker 体验\n\n- **脚手架初始化（支持 PHP / Go）**：\n  ```bash\n  npx @plinth-lab/create-deckcore-app my-admin --backend go\n  npx @plinth-lab/create-deckcore-app my-admin --backend php\n  ```\n- **一键本地全栈体验（Go 业务接口 + `taskd` 面板与 `/metrics`）**：\n  ```bash\n  cd examples/docker-demo && docker compose up --build -d\n  ```"
     },
     {
       "slug": "frontend-sdk",
